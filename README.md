@@ -1,9 +1,8 @@
-cat << 'EOF' > README.md
-# Optimasi Sistem Terintegrasi — Kelompok 3
+# Optimasi Sistem Terintegrasi
 
 Repositori untuk tugas **Optimasi Sistem Terintegrasi** pada mata kuliah **Teknologi Sistem Terintegrasi**, Program Studi Teknologi Informasi, Universitas Tidar.
 
-## Anggota Kelompok 3
+## Anggota Kelompok :
 * **Muhammad Asyrof** (`2420506047`) — Koordinator
 * **Widyadana Hussin Firmansyah** (`2440506054`) — Anggota
 
