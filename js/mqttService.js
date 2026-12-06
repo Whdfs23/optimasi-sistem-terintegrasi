@@ -8,8 +8,9 @@ export function initMqtt({ onStatusChange, onCountersUpdate }) {
   mqttClient = mqtt.connect(CONFIG.BROKER_URL, {
     clientId,
     clean: true,
-    connectTimeout: 10000,
-    reconnectPeriod: 3000,
+    keepalive: 30,
+    connectTimeout: 5000,
+    reconnectPeriod: 2000,
   });
 
   mqttClient.on('connect', () => {
