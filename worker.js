@@ -26,7 +26,17 @@ export default {
       return handleAnalyze(request, env);
     }
 
-    return env.ASSETS.fetch(request);
+    // Ambil aset statis dan sisipkan header cache agar ringan saat trafik tinggi
+    const assetResponse = await env.ASSETS.fetch(request);
+    const optimizedResponse = new Response(assetResponse.body, assetResponse);
+
+    optimizedResponse.headers.set(
+      'Cache-Control',
+      'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400'
+    );
+    optimizedResponse.headers.set('X-Content-Type-Options', 'nosniff');
+
+    return optimizedResponse;
   },
 };
 
