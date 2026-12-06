@@ -5,7 +5,15 @@ export async function requestAiAnalysis({ mode, validReps, invalidReps }) {
     body: JSON.stringify({ mode, validReps, invalidReps }),
   });
 
-  const data = await response.json();
+  const rawText = await response.text();
+  let data;
+
+  try {
+    data = rawText ? JSON.parse(rawText) : {};
+  } catch {
+    throw new Error(`Respons server bukan JSON (HTTP ${response.status})`);
+  }
+
   if (!response.ok) {
     throw new Error(data.error || `HTTP ${response.status}`);
   }

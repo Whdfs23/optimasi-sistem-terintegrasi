@@ -1,6 +1,26 @@
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json',
+      ...corsHeaders,
+    },
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { headers: corsHeaders });
+    }
 
     if (url.pathname === '/analyze' && request.method === 'POST') {
       return handleAnalyze(request, env);
@@ -12,9 +32,9 @@ export default {
 
 async function handleAnalyze(request, env) {
   if (!env.OPENROUTER_API_KEY) {
-    return new Response(
-      JSON.stringify({ error: 'OPENROUTER_API_KEY belum diatur di Variables and Secrets Cloudflare.' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
+    return jsonResponse(
+      { error: 'OPENROUTER_API_KEY belum diatur di Variables and Secrets Cloudflare.' },
+      500
     );
   }
 
@@ -58,9 +78,9 @@ Balas HANYA dalam format JSON murni tanpa teks tambahan atau markdown dengan str
 
     if (!aiResponse.ok) {
       const errText = await aiResponse.text();
-      return new Response(
-        JSON.stringify({ error: `OpenRouter HTTP ${aiResponse.status}: ${errText}` }),
-        { status: aiResponse.status, headers: { 'Content-Type': 'application/json' } }
+      return jsonResponse(
+        { error: `OpenRouter HTTP ${aiResponse.status}: ${errText}` },
+        aiResponse.status
       );
     }
 
@@ -80,14 +100,11 @@ Balas HANYA dalam format JSON murni tanpa teks tambahan atau markdown dengan str
       };
     }
 
-    return new Response(JSON.stringify(parsed), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return jsonResponse(parsed, 200);
   } catch (err) {
-    return new Response(
-      JSON.stringify({ error: err.message || 'Internal Server Error' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
+    return jsonResponse(
+      { error: err.message || 'Internal Server Error' },
+      500
     );
   }
 }
